@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, MessageFlags, PermissionFlagsBits } = require('discord.js')
+const { SlashCommandBuilder, MessageFlags, PermissionFlagsBits, EmbedBuilder } = require('discord.js')
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -14,28 +14,48 @@ module.exports = {
                 .setRequired(true)),
     global: true,
     async execute(interaction) {
-        const user = interaction.options.getMember("user");
+        const member = interaction.options.getMember("user");
         const role = interaction.options.getRole("cargo");
         const Admin = interaction.user;
         const client = interaction.client;
-        const CanalID = ('1312190857687990273'); //Id do canal de logs
-        //E se eu quiser fazer um comando para pegar o canal, como seria??
+        const CanalID = '1312190857687990273'; //Id do canal de logs
         const channel = await client.channels.fetch(CanalID);
+        const CargoID = '1312190855209291804';
+
+        const embedlogadd = new EmbedBuilder()
+            .setTitle("Adicionou Cargo!")
+            .setColor('Orange')
+            .setDescription(
+                `Cargo: ${role}\n Usuário: ${member}.\n Pelo ${Admin}. `)
+            .setFooter({
+                text: `Desenvolvido por `,
+            })
+            .setTimestamp();
 
         /*console.log("Bot highest role:", interaction.guild.members.me.roles.highest.name);
         console.log("Role to add:", role.name, "Position:", role.position);
         console.log("Target member highest role:", user.roles.highest.name);*/
-
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        await interaction.deferReply({ flags: 64 }); //segura a resposta do bot
+        if (!interaction.member.roles.cache.has(CargoID)) {
             return interaction.reply({
-                content: "❌ Eu não tenho permissão para gerenciar cargos!",
-                flags: MessageFlags.Ephemeral
+                content: "❌ Você não tenho permissão para gerenciar cargos!",
+                flags: 64
             });
         } else {
-            await interaction.deferReply({ flags: 64 }); //segura a resposta do bot
-            await user.roles.add(role);
-            await channel.send(`Cargo ${role}, adicionado no ${user}. Por ${Admin} `);
-            await interaction.editReply({ content: `Cargo ${role} adicionado com sucesso no ${user}`, flags: MessageFlags.Ephemeral });
+
+            if (member.roles.cache.has(role.id)) {
+                interaction.editReply({
+                    content: " ⚠️ Usuário já tem o cargo selecionado! ",
+                    flags: 64
+                })
+            } else {
+                console.log(role.id);
+                await member.roles.add(role);
+                channel.send({
+                    embeds: [embedlogadd],
+                });
+                interaction.editReply({ content: ` ✅ Cargo ${role} adicionado com sucesso no ${member}`, flags: 64 });
+            };
 
         }
     }

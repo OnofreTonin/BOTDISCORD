@@ -5,6 +5,8 @@ module.exports = {
         .setName('user')
         .setDescription('Vai informar o nome de um usuário'),
     async execute(interaction){
-        await interaction.reply(`Aqui ${interaction.user} ,  que entrou em ${interaction.member.joinedAt}.`);
+        const member = interaction.member;
+        const roles = member.roles.cache.map(role => role.name).join(', ');
+        await interaction.reply(`Aqui ${interaction.user} , tem os cargos ${roles},  que entrou em ${interaction.member.joinedAt}.`);
     },
 };

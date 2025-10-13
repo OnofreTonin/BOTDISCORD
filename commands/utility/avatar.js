@@ -18,7 +18,7 @@ module.exports = {
             .setColor('Blue')
             .setDescription(
                 `${user} \n`)
-            .setImage(`${avatarscr}`)
+            .setImage(`${avatarscr}`);
 
         //console.log(`${interaction.user.id}`)
         //console.log(`${interaction.user.avatar}`)
